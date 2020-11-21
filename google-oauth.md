@@ -4,4 +4,12 @@ Once user clicks on Login, it will be redirected to "/auth/google" and from here
 
 `auth/google/callback?code=12345`
 
-This app will use the code to make a follow up request to read the user's information. This code will will tell Google that, I am just granted permission and here is the proof. 
+This app will use the code to make a follow up request to read the user's information. This code will will tell Google that, I am just granted permission and here is the proof. This is the typical response from google
+```
+https://accounts.google.com/o/oauth2/v2/auth?response_type=code&
+redirect_uri=http%3A%2F%2Flocalhost%3A5000%2Fauth%2Fgoogle%2Fcallback&
+scope=profile%20
+email&client_id=11363729904-beksf6jgbhomrqeip25mva8v71og1rmf.apps.googleusercontent.com
+
+```
+redirect_uri is where user is redirected after it gave us permission. We give this information to google when we register our app. we also add this to passport GoogleStrategy configuration. 
