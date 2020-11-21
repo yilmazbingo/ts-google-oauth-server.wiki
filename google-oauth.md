@@ -1,6 +1,17 @@
 Welcome to the ts-google-oauth-server wiki!
 
-Once user clicks on Login, it will be redirected to "/auth/google" and from here express server (passport.js handles this) forwards this request to Google to let user gives our application permission to read its google information. We also send our appId along the request to Google to identify our app. Google will show the permission page to the user and once user grants permission to our app, google will redirect the user to "auth/google/callback". I already added this url when I register my app to google. Google will also add a query parameter "code=randomNumber" to the url.
+## Here is step by step how google oauth works:
+
+- Once user clicks on Login, it will be redirected to "/auth/google" and from here express server (passport.js handles this) forwards this request to Google to let user gives our application permission to read its google information. We also send our appId along the request to Google to identify our app. 
+ ```
+  app.get(
+    "/auth/google",
+    passport.authenticate("google", { scope: ["profile", "email"] })
+  );
+```
+  With passing "google", passport.js knows that it will use GoogleStrategy
+
+- Google will show the permission page to the user and once user grants permission to our app, google will redirect the user to "auth/google/callback". I already added this url when I register my app to google. Google will also add a query parameter "code=randomNumber" to the url.
 
 `auth/google/callback?code=12345`
 
@@ -13,3 +24,4 @@ email&client_id=11363729904-beksf6jgbhomrqeip25mva8v71og1rmf.apps.googleusercont
 
 ```
 redirect_uri is where user is redirected after it gave us permission. We give this information to google when we register our app. we also add this to passport GoogleStrategy configuration. 
+
