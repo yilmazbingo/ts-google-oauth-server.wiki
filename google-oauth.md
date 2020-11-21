@@ -21,3 +21,55 @@ email&client_id=11363729904-beksf6jgbhomrqeip25mva8v71og1rmf.apps.googleusercont
 ```
 redirect_uri is where user is redirected after it gave us permission. We give this information to google when we register our app so that a malicious user, cannot redirect the user to a different server by providing a trusted company's client_id which is public.
 
+- After Google sees that our follow up request is legit, it will redirect the result to "auth/google/callback". at this point, passport will call its callback function:
+```
+passport.use(
+  new GoogleStrategy.Strategy(
+    {
+      clientID: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      callbackURL: "auth/google/callback",
+    },
+    // this is called when user is redirected back to our app
+    async (accessToken, refreshToken, profile, done) => {
+      const existingUser = await User.findOne({ googleId: profile.id });
+      if (existingUser) {
+        done(undefined, existingUser);
+      }
+      const user = await new User({ googleId: profile.id }).save();
+      done(undefined, user);
+    }
+  )
+);
+
+```
+inside this callback, passport.js handles saving user to database. 
+
+- Then, done() will be called. this will make the flow pass to `passport.authenticate("google")`
+
+    ` app.get("/auth/google/callback", passport.authenticate("google")) `
+ 
+ passport.js will call `req.login()` this is where our session gets generated. req.login() will initiate the `serializeUser()` which determineds which data of the user should be stored in the session. in this app, I am using user.id. and since i m storing only user.id, I use `cookie-session` package.
+
+```
+passport.serializeUser(
+  (user: UserDoc, done: (err: any, user: UserDoc) => void) => {
+    done(null, user.id);
+  }
+);
+```
+this function will assign the serialized object to `req.session.passport.user`. By now, session is created and cookie is sent to the user
+
+- when user makes subsequent request to our server, that cookie automatically will be added to the request. Passport.js will call 
+`app.use(passport.initialize());`
+this function checks if `req.session.passport.user` exists, if it does it will call `passport.session`. if it finds a serialized user object in the session, it will consider this req is authenticated. And then `deserializeUser()` will be invoked. it will retrieve the user and attach it to `req.user`
+```
+passport.deserializeUser(
+  async (id: string, done: (err: any, user: UserDoc) => void) => {
+    const user = await User.findById(id);
+    if (user) {
+      done(null, user);
+    }
+  }
+);
+```
