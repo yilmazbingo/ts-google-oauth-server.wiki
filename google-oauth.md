@@ -60,7 +60,9 @@ passport.serializeUser(
 ```
 this function will assign the serialized object to `req.session.passport.user`. By now, session is created and cookie is sent to the user
 
-- when user makes subsequent request to our server, that cookie automatically will be added to the request. Passport.js will call 
+- when user makes subsequent request to our server, that cookie automatically will be added to the request. To have express enable the cookies and be aware of cookies, we use "cookie-session". since we store only user.id inside the cookie, we dont need to use the express-session to store the data into database. cookie-session will decrypt the data inside the cookie and pass it to passport.js
+
+-  Passport.js will call 
 `app.use(passport.initialize());`
 this function checks if `req.session.passport.user` exists, if it does it will call `passport.session`. if it finds a serialized user object in the session, it will consider this req is authenticated. And then `deserializeUser()` will be invoked. it will retrieve the user and attach it to `req.user`
 ```
