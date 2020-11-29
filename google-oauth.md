@@ -2,7 +2,7 @@ Welcome to the ts-google-oauth-server wiki!
 
 ## Here is step by step how google oauth works:
 
-- Once user clicks on Login, it will be redirected to "/auth/google" and from here express server (passport.js handles this) forwards this request to Google to let user gives our application permission to read its google information. We also send our appId along the request to Google to identify our app. 
+- Once user clicks on Login, it will be redirected to "/auth/google" and from here express server (passport.js handles this) forwards this request to Google saying that "this user gives our application permission to read its google information". We also send our appId along the request to Google to identify our app. 
  ```
   app.get(
     "/auth/google",
